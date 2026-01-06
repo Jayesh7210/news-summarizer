@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: news-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - NEWS_API_KEY=${NEWS_API_KEY}
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app  # Mount for hot reload in development
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - news-network
+
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile.dev  # For development with hot reload
+    container_name: news-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - news-network
+
+networks:
+  news-network:
+    driver: bridge
